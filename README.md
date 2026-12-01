@@ -1,4 +1,4 @@
-# JAX — JSON-And-XML to Java Object Converter API.
+# JAX — JSON-And-XML to Java Class Generator and Java Object Converter API.
 
 Generate Java records and POJOs from JSON or XML samples, then use them to read and write your documents with one small API. JAX runs on **Java 17+** with **zero runtime dependencies**.
 
