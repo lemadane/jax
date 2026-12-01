@@ -67,7 +67,7 @@ If you already have a checkout, run `./gradlew jar` from its root directory. On 
 The executable JAR is created at:
 
 ```text
-build/libs/jax-0.2.0-SNAPSHOT.jar
+build/libs/jax-0.2.0.jar
 ```
 
 Use this main JAR for source generation; `-sources.jar` and `-javadoc.jar` artifacts are documentation artifacts, not the CLI. The executable JAR has no third-party runtime dependencies and can be copied to another directory or machine with Java 17+ installed.
@@ -75,11 +75,11 @@ Use this main JAR for source generation; `-sources.jar` and `-javadoc.jar` artif
 For an existing sample file, the command format is:
 
 ```shell
-java -jar build/libs/jax-0.2.0-SNAPSHOT.jar --create pojo /path/to/order.xml
-java -jar build/libs/jax-0.2.0-SNAPSHOT.jar --create record /path/to/customer.json
+java -jar build/libs/jax-0.2.0.jar --create pojo /path/to/order.xml
+java -jar build/libs/jax-0.2.0.jar --create record /path/to/customer.json
 ```
 
-If you move the JAR, replace `build/libs/jax-0.2.0-SNAPSHOT.jar` with its new path. Generated Java files are written beside the input file, so that directory must be writable.
+If you move the JAR, replace `build/libs/jax-0.2.0.jar` with its new path. Generated Java files are written beside the input file, so that directory must be writable.
 
 ### 2. Choose the model style
 
@@ -167,7 +167,7 @@ Exit JShell to return to your terminal:
 **Step 2 — Generate the class.** Run:
 
 ```shell
-java -jar build/libs/jax-0.2.0-SNAPSHOT.jar --create pojo order.xml
+java -jar build/libs/jax-0.2.0.jar --create pojo order.xml
 ```
 
 This creates **`Order.java` and `Item.java`** beside `order.xml`. The following excerpts show their fields; each complete file also includes public getters and `@JsonProperty` setters. Each public type is in its own file.
@@ -223,15 +223,15 @@ public class XmlExample {
 **Step 4 — Compile and run.** On Linux or macOS:
 
 ```shell
-javac -parameters -sourcepath . -cp build/libs/jax-0.2.0-SNAPSHOT.jar Order.java XmlExample.java
-java -cp ".:build/libs/jax-0.2.0-SNAPSHOT.jar" XmlExample
+javac -parameters -sourcepath . -cp build/libs/jax-0.2.0.jar Order.java XmlExample.java
+java -cp ".:build/libs/jax-0.2.0.jar" XmlExample
 ```
 
 On Windows (Command Prompt or PowerShell):
 
 ```shell
-javac -parameters -sourcepath . -cp build/libs/jax-0.2.0-SNAPSHOT.jar Order.java XmlExample.java
-java -cp ".;build/libs/jax-0.2.0-SNAPSHOT.jar" XmlExample
+javac -parameters -sourcepath . -cp build/libs/jax-0.2.0.jar Order.java XmlExample.java
+java -cp ".;build/libs/jax-0.2.0.jar" XmlExample
 ```
 
 **Step 5 — Check the result.** The console prints:
@@ -278,7 +278,7 @@ Exit JShell to return to your terminal:
 **Step 2 — Generate a record.** Run:
 
 ```shell
-java -jar build/libs/jax-0.2.0-SNAPSHOT.jar --create record customer.json
+java -jar build/libs/jax-0.2.0.jar --create record customer.json
 ```
 
 This creates two separate files beside `customer.json`:
@@ -315,15 +315,15 @@ public class JsonExample {
 **Step 4 — Compile and run.** On Linux or macOS:
 
 ```shell
-javac -parameters -sourcepath . -cp build/libs/jax-0.2.0-SNAPSHOT.jar Customer.java JsonExample.java
-java -cp ".:build/libs/jax-0.2.0-SNAPSHOT.jar" JsonExample
+javac -parameters -sourcepath . -cp build/libs/jax-0.2.0.jar Customer.java JsonExample.java
+java -cp ".:build/libs/jax-0.2.0.jar" JsonExample
 ```
 
 On Windows (Command Prompt or PowerShell):
 
 ```shell
-javac -parameters -sourcepath . -cp build/libs/jax-0.2.0-SNAPSHOT.jar Customer.java JsonExample.java
-java -cp ".;build/libs/jax-0.2.0-SNAPSHOT.jar" JsonExample
+javac -parameters -sourcepath . -cp build/libs/jax-0.2.0.jar Customer.java JsonExample.java
+java -cp ".;build/libs/jax-0.2.0.jar" JsonExample
 ```
 
 **Step 5 — Check the result.** The console prints:
@@ -337,9 +337,9 @@ The application also creates `customer-output.json` with the customer's mapped d
 To generate a mutable Java class instead, choose one of these commands **instead of** the record command in Step 2. Run only one generation command per input file; the CLI refuses to overwrite `Customer.java` or any referenced type file:
 
 ```shell
-java -jar build/libs/jax-0.2.0-SNAPSHOT.jar --create pojo customer.json
+java -jar build/libs/jax-0.2.0.jar --create pojo customer.json
 # Or include an all-fields constructor:
-java -jar build/libs/jax-0.2.0-SNAPSHOT.jar --create with-constructor customer.json
+java -jar build/libs/jax-0.2.0.jar --create with-constructor customer.json
 ```
 
 ### Complex organization JSON round trip
@@ -361,7 +361,7 @@ Choose one style and compile it separately; all three variants define `ComplexOr
 To compile the separate record files from the repository root after building the JAR:
 
 ```shell
-javac -cp build/libs/jax-0.2.0-SNAPSHOT.jar -d build/example-records examples/complex-organization/record/*.java
+javac -cp build/libs/jax-0.2.0.jar -d build/example-records examples/complex-organization/record/*.java
 ```
 
 These permanent examples use the same separate-file layout produced by the CLI.
@@ -550,7 +550,7 @@ Exit JShell before running the next commands:
 #### 2. Generate the Java model
 
 ```shell
-java -jar build/libs/jax-0.2.0-SNAPSHOT.jar --create record organization-payload.json
+java -jar build/libs/jax-0.2.0.jar --create record organization-payload.json
 ```
 
 The CLI creates **`OrganizationPayload.java`** and separate files for every referenced object type beside the input file. Each file contains one public record; object fields and lists reference those records by name.
@@ -600,14 +600,14 @@ The program writes `organization-output.json`, then reads it again using strict 
 **Linux / macOS**
 
 ```shell
-javac -parameters -sourcepath . -cp build/libs/jax-0.2.0-SNAPSHOT.jar OrganizationPayload.java ComplexJsonExample.java
-java -cp ".:build/libs/jax-0.2.0-SNAPSHOT.jar" ComplexJsonExample
+javac -parameters -sourcepath . -cp build/libs/jax-0.2.0.jar OrganizationPayload.java ComplexJsonExample.java
+java -cp ".:build/libs/jax-0.2.0.jar" ComplexJsonExample
 ```
 
 **Windows** — use the same `javac` command, then run:
 
 ```shell
-java -cp ".;build/libs/jax-0.2.0-SNAPSHOT.jar" ComplexJsonExample
+java -cp ".;build/libs/jax-0.2.0.jar" ComplexJsonExample
 ```
 
 #### 5. Check the result
@@ -707,8 +707,8 @@ From the repository root, generate and compile its individual Java files:
 ./gradlew jar
 mkdir -p generated/supply-chain
 cp src/test/resources/com/lemadane/jax/cli/supply-chain-manifest.xml generated/supply-chain/
-java -jar build/libs/jax-0.2.0-SNAPSHOT.jar --create pojo generated/supply-chain/supply-chain-manifest.xml
-javac -parameters -cp build/libs/jax-0.2.0-SNAPSHOT.jar generated/supply-chain/*.java
+java -jar build/libs/jax-0.2.0.jar --create pojo generated/supply-chain/supply-chain-manifest.xml
+javac -parameters -cp build/libs/jax-0.2.0.jar generated/supply-chain/*.java
 ```
 
 Use a fresh directory to try `with-constructor`. Each generated type has its own source file; no nested classes are generated. Namespace declarations become `@XmlAttribute` fields so prefixes remain bound when writing XML. Repeated objects combine their fields recursively; properties absent from some occurrences use nullable types, and numeric types widen when needed.
@@ -774,44 +774,45 @@ Run just these API checks from the repository root:
 
 ## Installation
 
-Requires **Java 17 or later**. Coordinates: `com.lemadane:jax:0.2.0-SNAPSHOT`.
-
-The CLI walkthroughs above use the JAR directly. To use JAX as a dependency in another application, follow these steps.
-
-**Step 1 — Publish to your local Maven repository.** From the JAX checkout, run:
-
-```shell
-./gradlew publishToMavenLocal
-```
-
-On Windows Command Prompt use `gradlew.bat publishToMavenLocal`; in PowerShell use `.\gradlew.bat publishToMavenLocal`.
-
-**Step 2 — Configure your consuming application.** Choose Gradle or Maven below. This local installation does not require a published Maven Central artifact.
+Requires **Java 17 or later**. The published JitPack dependency is `com.github.lemadane:jax:0.2.0`.
 
 ### Gradle (Groovy DSL)
 
 ```groovy
 repositories {
-    mavenLocal()
     mavenCentral()
+    maven { url = uri('https://jitpack.io') }
 }
 
 dependencies {
-    implementation 'com.lemadane:jax:0.2.0-SNAPSHOT'
+    implementation 'com.github.lemadane:jax:0.2.0'
 }
 ```
 
 ### Maven
 
-Add this dependency inside your application’s `pom.xml` `<dependencies>` element. Maven checks the local repository automatically.
+Add the repository and dependency to your application's `pom.xml`:
 
 ```xml
-<dependency>
-    <groupId>com.lemadane</groupId>
-    <artifactId>jax</artifactId>
-    <version>0.2.0-SNAPSHOT</version>
-</dependency>
+<repositories>
+    <repository>
+        <id>jitpack.io</id>
+        <url>https://jitpack.io</url>
+    </repository>
+</repositories>
+
+<dependencies>
+    <dependency>
+        <groupId>com.github.lemadane</groupId>
+        <artifactId>jax</artifactId>
+        <version>0.2.0</version>
+    </dependency>
+</dependencies>
 ```
+
+### Local installation
+
+To build from a checkout, run `./gradlew publishToMavenLocal` (or `gradlew.bat publishToMavenLocal` on Windows). Local artifacts use `com.lemadane:jax:0.2.0`; Gradle consumers must add `mavenLocal()` to their repositories.
 
 ## Quick start
 
@@ -858,11 +859,11 @@ public class Example {
 Compile and run on Linux/macOS:
 
 ```shell
-javac -cp build/libs/jax-0.2.0-SNAPSHOT.jar Example.java
-java -cp ".:build/libs/jax-0.2.0-SNAPSHOT.jar" Example
+javac -cp build/libs/jax-0.2.0.jar Example.java
+java -cp ".:build/libs/jax-0.2.0.jar" Example
 ```
 
-On Windows, use the same compile command and run `java -cp ".;build/libs/jax-0.2.0-SNAPSHOT.jar" Example`. The output shows `true`, the JSON and XML representations, and `Person[name=Ada, age=0]`.
+On Windows, use the same compile command and run `java -cp ".;build/libs/jax-0.2.0.jar" Example`. The output shows `true`, the JSON and XML representations, and `Person[name=Ada, age=0]`.
 
 The reference snippets below show individual declarations or usage fragments unless labeled as complete examples. Place statements inside a method, and put each public top-level type in its own matching `.java` file. Include the relevant imports and keep the JAX JAR on the classpath.
 
@@ -939,7 +940,7 @@ Import `com.lemadane.jax.JsonProperty` to opt in setter methods for either JSON 
 For constructor-bound classes, compile the class with `-parameters` so Jax can match constructor arguments to input property names:
 
 ```shell
-javac -parameters -sourcepath . -cp build/libs/jax-0.2.0-SNAPSHOT.jar Person.java
+javac -parameters -sourcepath . -cp build/libs/jax-0.2.0.jar Person.java
 ```
 
 For XML-to-POJO mapping, use public fields or public one-argument setters annotated with `@JsonProperty`, named after the property (`name(String value)`) or using JavaBean naming (`setName(String value)`):
