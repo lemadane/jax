@@ -1327,8 +1327,8 @@ Generation tests compile every emitted file and verify that all generated types 
 
 ## Publishing releases from GitHub
 
-The `Java CI` workflow publishes to Maven Central and GitHub Packages when a
-GitHub Release is published. Tests, Checkstyle, the coverage gate, and a release
+The `Java CI` workflow publishes to Maven Central and GitHub Packages and triggers
+a JitPack build when a GitHub Release is published. Tests, Checkstyle, the coverage gate, and a release
 tag/version check must pass first. Central signing uses an in-memory private key;
 local publishing continues to use GPG.
 
@@ -1363,7 +1363,15 @@ For each release:
 4. Watch **Actions → Java CI**. The Central job signs, uploads, validates, and
    automatically releases the artifacts; no Portal Publish click is needed.
 
-Publishing a release triggers both publishing jobs, including prereleases.
+The JitPack job requests the tagged JAR, retries while JitPack builds it, and
+verifies the downloaded archive. It uses the existing `jitpack.yml` build and
+requires no extra secrets for this public repository. Its logs link to the
+JitPack build log if the artifact cannot be downloaded. JitPack still performs
+its own build on its servers; the GitHub job triggers and checks that build.
+
+Publishing a release triggers all three publishing jobs, including prereleases.
+They run independently after the shared checks pass, so one service can succeed
+while another fails. A JitPack failure does not undo a Maven Central release.
 Creating a tag alone or saving a draft release does not trigger publishing.
 If a job fails, inspect its logs and Central's deployment state before retrying.
 After fixing secrets, use **Re-run failed jobs** so a successful publishing job

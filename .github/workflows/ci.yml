@@ -72,6 +72,36 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew publish
 
+  publish-jitpack:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.event_name == 'release'
+    concurrency:
+      group: jitpack-${{ github.event.release.tag_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+
+    steps:
+      - name: Build release on JitPack and verify artifact
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          # Requesting the artifact triggers JitPack's build for this exact tag.
+          artifact_url=$(python3 -c 'import os; from urllib.parse import quote; owner, repo = os.environ["GITHUB_REPOSITORY"].split("/"); tag = os.environ["RELEASE_TAG"]; print("https://jitpack.io/com/github/" + "/".join(quote(part, safe="") for part in (owner, repo, tag, repo + "-" + tag + ".jar")))')
+          build_log_url="${artifact_url%/*}/build.log"
+          echo "JitPack build log: ${build_log_url}"
+          if ! curl --fail --location --show-error --silent \
+            --connect-timeout 30 --max-time 120 \
+            --retry 5 --retry-all-errors --retry-delay 15 --retry-max-time 720 \
+            --output "${RUNNER_TEMP}/jitpack-release.jar" "$artifact_url"; then
+            echo "::error::JitPack artifact is unavailable. Check ${build_log_url}"
+            exit 1
+          fi
+          unzip -tq "${RUNNER_TEMP}/jitpack-release.jar"
+          printf 'JitPack release verified: [%s](%s)\n' "$RELEASE_TAG" "$artifact_url" >> "$GITHUB_STEP_SUMMARY"
+
   publish-maven-central:
     needs: build-and-test
     runs-on: ubuntu-latest
