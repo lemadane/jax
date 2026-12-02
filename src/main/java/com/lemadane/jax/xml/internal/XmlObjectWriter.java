@@ -31,6 +31,11 @@ public final class XmlObjectWriter {
   XmlObjectWriter() {
   }
 
+  /**
+   * Serializes a non-null Java object as XML.
+   * @param object value to serialize
+   * @return XML text
+   */
   public static String stringify(Object object) {
     if (object == null) {
       throw new NullPointerException("object must not be null");

@@ -1325,6 +1325,57 @@ The latest local Java 17 verification passed the full build, Checkstyle, and cov
 
 Generation tests compile every emitted file and verify that all generated types are top-level. They cover all three model styles, JSON and XML round trips, XML attributes and text, duplicate type names, protection of existing files, and the complex organization payload. The complete supply-chain XML is generated and round-trip tested with both POJO styles; XML records with attributes remain unsupported. Dedicated public-API tests also compile the saved JSON and XML models and compare both complete fixtures independently of CLI generation. These figures describe the verified revision; rerun the build after changes for current results.
 
+## Publishing releases from GitHub
+
+The `Java CI` workflow publishes to Maven Central and GitHub Packages when a
+GitHub Release is published. Tests, Checkstyle, the coverage gate, and a release
+tag/version check must pass first. Central signing uses an in-memory private key;
+local publishing continues to use GPG.
+
+In the repository's **Settings → Secrets and variables → Actions**, add these
+repository secrets:
+
+| Secret | Value |
+| --- | --- |
+| `MAVEN_CENTRAL_USERNAME` | Username generated with the Central Portal token |
+| `MAVEN_CENTRAL_PASSWORD` | Password generated with that token |
+| `MAVEN_SIGNING_KEY` | Entire ASCII-armored private signing key, including BEGIN/END lines |
+| `MAVEN_SIGNING_PASSWORD` | Passphrase for that signing key |
+
+To export the key, replace `YOUR_FINGERPRINT` with the fingerprint used for the
+successful local release. Save it outside the repository:
+
+```bash
+umask 077
+gpg --armor --output "$HOME/jax-signing-key.asc" --export-secret-keys YOUR_FINGERPRINT
+```
+
+Copy the file contents into `MAVEN_SIGNING_KEY`, then remove the exported file
+after saving the secret. Do not commit the key or include it in screenshots.
+Its public key must already be available on a Central-supported keyserver.
+
+For each release:
+
+1. Set a new `version` in `build.gradle` (for example, `0.2.1`). Published Central
+   versions cannot be overwritten; `0.2.0` has already been published.
+2. Commit and push the changes, including the workflow, before creating the tag.
+3. Publish a GitHub Release with a matching tag: `v0.2.1` or `0.2.1`.
+4. Watch **Actions → Java CI**. The Central job signs, uploads, validates, and
+   automatically releases the artifacts; no Portal Publish click is needed.
+
+Publishing a release triggers both publishing jobs, including prereleases.
+Creating a tag alone or saving a draft release does not trigger publishing.
+If a job fails, inspect its logs and Central's deployment state before retrying.
+After fixing secrets, use **Re-run failed jobs** so a successful publishing job
+is not repeated. Once Central has published a version, do not try to publish it again.
+
+Local upload with manual Portal approval remains available:
+
+```bash
+export GPG_TTY=$(tty)
+./gradlew -PcentralRelease publishToMavenCentral
+```
+
 ## Performance benchmarks
 
 The JMH suite benchmarks parse/serialize/parse round trips for strict and partial

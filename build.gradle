@@ -2,13 +2,28 @@ plugins {
     id 'java'
     id 'application'
     id 'maven-publish'
+    id 'com.vanniktech.maven.publish.base' version '0.37.0'
     id 'jacoco'
     id 'checkstyle'
     id 'me.champeau.jmh' version '0.7.2'
 }
 
-group = 'com.lemadane'
+group = 'io.github.lemadane'
 version = '0.2.0'
+
+tasks.register('verifyReleaseVersion') {
+    description = 'Check that the GitHub release tag matches the publication version.'
+    group = 'verification'
+    def releaseTag = providers.environmentVariable('RELEASE_TAG')
+    def publicationVersion = project.version.toString()
+    doLast {
+        def tag = releaseTag.getOrElse('')
+        if (!(tag == publicationVersion || tag == "v${publicationVersion}")
+            || publicationVersion.endsWith('-SNAPSHOT')) {
+            throw new GradleException("Release tag '${tag}' must match version '${publicationVersion}' (optional v prefix); snapshots cannot be released.")
+        }
+    }
+}
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -102,7 +117,7 @@ publishing {
     publications {
         mavenJava(MavenPublication) {
             from components.java
-            groupId = 'com.lemadane'
+            groupId = 'io.github.lemadane'
             artifactId = 'jax'
             version = project.version
 
@@ -138,6 +153,22 @@ publishing {
                 username = System.getenv("GITHUB_ACTOR") ?: project.findProperty("gpr.user")
                 password = System.getenv("GITHUB_TOKEN") ?: project.findProperty("gpr.key")
             }
+        }
+    }
+}
+
+// Enable Central publishing explicitly so ordinary builds and GitHub/JitPack
+// publications do not require local GPG keys or Central credentials.
+if (providers.gradleProperty('centralRelease').isPresent()) {
+    mavenPublishing {
+        publishToMavenCentral()
+        signAllPublications()
+    }
+    // The publishing plugin uses an in-memory key when supplied by CI.
+    // Local releases continue to use the key stored in the GPG agent.
+    if (!providers.gradleProperty('signingInMemoryKey').isPresent()) {
+        signing {
+            useGpgCmd()
         }
     }
 }

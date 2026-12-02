@@ -30,6 +30,13 @@ public final class PojoPropertyReader {
     }
   };
 
+  /**
+   * Reads accessible fields and getter-backed properties for serialization.
+   * @param object instance whose properties are read
+   * @return properties in traversal order
+   * @throws IllegalAccessException if a member cannot be accessed
+   * @throws InvocationTargetException if a getter throws
+   */
   public static List<Property> read(Object object) throws IllegalAccessException, InvocationTargetException {
     List<Accessor> accessors = ACCESSORS.get(object.getClass());
     List<Property> properties = new ArrayList<>(accessors.size());
@@ -66,6 +73,11 @@ public final class PojoPropertyReader {
     return null;
   }
 
+  /**
+   * A Java property name and its current value.
+   * @param name Java field name
+   * @param value property value, possibly null
+   */
   public record Property(String name, Object value) {
   }
 }

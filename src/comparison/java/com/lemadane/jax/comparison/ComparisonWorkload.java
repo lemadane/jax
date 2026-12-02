@@ -39,7 +39,7 @@ public final class ComparisonWorkload {
     jacksonXml = new XmlMapper(XmlFactory.builder().xmlInputFactory(input).build());
     fieldsOnly(jacksonXml);
     jacksonXml.setAnnotationIntrospector(new JaxXmlIntrospector(namespaces(xml)));
-    jacksonXml.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+    jacksonXml.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
     gson = new GsonBuilder().serializeNulls().create();
   }
 

@@ -30,6 +30,11 @@ public final class JsonRecordWriter {
   JsonRecordWriter() {
   }
 
+  /**
+   * Serializes a non-null Java value as compact JSON.
+   * @param object value to serialize
+   * @return JSON text
+   */
   public static String stringifyObject(Object object) {
     Objects.requireNonNull(object, "object must not be null");
     Set<Object> visited = Collections.newSetFromMap(new IdentityHashMap<>());

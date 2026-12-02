@@ -22,6 +22,11 @@ public final class JsonDocumentReader {
   JsonDocumentReader() {
   }
 
+  /**
+   * Reads a JSON object as a document with nested document values.
+   * @param json JSON object text
+   * @return the parsed document
+   */
   public static Document toDocument(String json) {
     JsonParser.JsonNode rootNode = JsonParser.parse(json);
     if (!(rootNode instanceof JsonParser.JsonNode.JsonObjectNode objectNode)) {

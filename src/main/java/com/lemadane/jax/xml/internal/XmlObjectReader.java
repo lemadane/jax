@@ -54,10 +54,25 @@ public final class XmlObjectReader {
     }
   };
 
+  /**
+   * Reads XML into a constructor-based or mutable Java object. Uses strict mapping.
+   * @param <T> target object type
+   * @param xml input XML text
+   * @param targetType class to construct
+   * @return the mapped object
+   */
   public static <T> T toObject(String xml, Class<T> targetType) {
     return toObject(xml, targetType, true);
   }
 
+  /**
+   * Reads XML into a constructor-based or mutable Java object.
+   * @param <T> target object type
+   * @param xml input XML text
+   * @param targetType class to construct
+   * @param strict whether required mapped values must be present
+   * @return the mapped object
+   */
   public static <T> T toObject(String xml, Class<T> targetType, boolean strict) {
     if (targetType.isRecord()) {
       throw new RecordConstructionException("Target type is a Java record; use the record XML mapping path");

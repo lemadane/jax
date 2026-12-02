@@ -14,9 +14,16 @@ public final class Document extends LinkedHashMap<String, Object> {
 
   static final long serialVersionUID = 1L;
 
+  /**
+   * Creates an empty insertion-ordered document.
+   */
   public Document() {
   }
 
+  /**
+   * Copies the supplied entries into a new document.
+   * @param values entries to copy; nested values are not copied
+   */
   public Document(Map<String, ?> values) {
     super(values);
   }

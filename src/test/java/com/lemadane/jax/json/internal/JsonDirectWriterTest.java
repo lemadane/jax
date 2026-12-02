@@ -153,13 +153,38 @@ class JsonDirectWriterTest {
       }
     };
     assertThatThrownBy(() -> Jax.toJson(invalid)).isInstanceOf(NumberFormatException.class);
-    BigDecimal extreme = new BigDecimal(BigInteger.ONE, Integer.MIN_VALUE);
-    assertThatThrownBy(() -> Jax.toJson(extreme)).isInstanceOf(NumberFormatException.class);
     assertThatThrownBy(() -> Jax.toJson(Map.of(1, "bad"))).isInstanceOf(JsonMappingException.class).hasMessageContaining("keys must be strings");
     assertThatThrownBy(() -> treeWrite(Map.of(1, "bad"))).isInstanceOf(JsonMappingException.class).hasMessageContaining("keys must be strings");
     assertThatThrownBy(() -> Jax.toJson(new BrokenGetter())).isInstanceOf(JsonMappingException.class).hasMessageContaining("POJO properties");
     assertThatThrownBy(() -> Jax.toJson(new BrokenRecord("bad"))).isInstanceOf(JsonMappingException.class).hasMessageContaining("record component");
     assertThatThrownBy(() -> treeWrite(new BrokenGetter())).isInstanceOf(JsonMappingException.class).hasMessageContaining("POJO properties");
     assertThatThrownBy(() -> treeWrite(new BrokenRecord("bad"))).isInstanceOf(JsonMappingException.class).hasMessageContaining("record component");
+  }
+
+  @Test
+  void preservesBigDecimalValidationAtScaleBoundaries() {
+    for (int scale : new int[] {Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MAX_VALUE}) {
+      BigDecimal value = new BigDecimal(BigInteger.ONE, scale);
+      String raw = value.toString();
+      // Java 17 rejects exponent +2147483648; Java 25 accepts it. Both writers
+      // must retain the running JDK's BigDecimal validation and numeric text.
+      Throwable failure = catchThrowable(() -> new BigDecimal(raw));
+      if (failure == null) {
+        assertThat(Jax.toJson(value)).isEqualTo(raw);
+        assertThat(treeWrite(value)).isEqualTo(raw);
+      } else {
+        assertThat(failure).isInstanceOf(NumberFormatException.class);
+        assertThatThrownBy(() -> Jax.toJson(value)).isInstanceOf(NumberFormatException.class);
+        assertThatThrownBy(() -> treeWrite(value)).isInstanceOf(NumberFormatException.class);
+      }
+    }
+    Number overflow = new AtomicInteger(1) {
+      @Override
+      public String toString() {
+        return "1E+2147483649";
+      }
+    };
+    assertThatThrownBy(() -> Jax.toJson(overflow)).isInstanceOf(NumberFormatException.class);
+    assertThatThrownBy(() -> treeWrite(overflow)).isInstanceOf(NumberFormatException.class);
   }
 }

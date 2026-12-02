@@ -35,6 +35,14 @@ public final class XmlRecordReader {
   XmlRecordReader() {
   }
 
+  /**
+   * Reads XML into a Java record.
+   * @param <T> target record type
+   * @param recordType record class to construct
+   * @param xml input XML text
+   * @param strict whether required mapped values must be present
+   * @return the mapped record
+   */
   public static <T extends Record> T parse(Class<T> recordType, String xml, boolean strict) {
     if (recordType == null) {
       throw new NullPointerException("recordType must not be null");

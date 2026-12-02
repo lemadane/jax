@@ -47,10 +47,25 @@ public final class JsonObjectReader {
     }
   };
 
+  /**
+   * Reads JSON into a constructor-based or mutable Java object. Uses strict mapping.
+   * @param <T> target object type
+   * @param json input JSON text
+   * @param targetType class to construct
+   * @return the mapped object
+   */
   public static <T> T toObject(String json, Class<T> targetType) {
     return toObject(json, targetType, true);
   }
 
+  /**
+   * Reads JSON into a constructor-based or mutable Java object.
+   * @param <T> target object type
+   * @param json input JSON text
+   * @param targetType class to construct
+   * @param strict whether required mapped values must be present
+   * @return the mapped object
+   */
   public static <T> T toObject(String json, Class<T> targetType, boolean strict) {
     JsonParser.JsonNode root = JsonParser.parse(json);
     if (!(root instanceof JsonParser.JsonNode.JsonObjectNode objectNode)) {

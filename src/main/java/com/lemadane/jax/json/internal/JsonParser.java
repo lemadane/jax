@@ -17,12 +17,39 @@ public final class JsonParser {
   static final int MAX_NUMBER_TOKEN_LENGTH = 1024;
   static final int MAX_ABSOLUTE_EXPONENT = 10000;
 
+  /**
+   * A node in the parsed JSON syntax tree.
+   */
   public sealed interface JsonNode {
+    /**
+     * An object with members in input order.
+     * @param members object members
+     */
     record JsonObjectNode(Map<String, JsonNode> members) implements JsonNode {}
+    /**
+     * An array in input order.
+     * @param elements array elements
+     */
     record JsonArrayNode(List<JsonNode> elements) implements JsonNode {}
+    /**
+     * A decoded JSON string.
+     * @param value string contents
+     */
     record JsonStringNode(String value) implements JsonNode {}
+    /**
+     * A number with its original spelling and decimal value.
+     * @param rawNumber original numeric text
+     * @param bigDecimalValue parsed decimal value
+     */
     record JsonNumberNode(String rawNumber, BigDecimal bigDecimalValue) implements JsonNode {}
+    /**
+     * A JSON boolean.
+     * @param value boolean value
+     */
     record JsonBooleanNode(boolean value) implements JsonNode {}
+    /**
+     * The JSON null value.
+     */
     record JsonNullNode() implements JsonNode {}
   }
 
@@ -40,6 +67,11 @@ public final class JsonParser {
     this.pos = 0;
   }
 
+  /**
+   * Parses one complete JSON value with nesting and numeric limits.
+   * @param json input JSON text
+   * @return the root syntax-tree node
+   */
   public static JsonNode parse(String json) {
     if (json == null) {
       throw new NullPointerException("json must not be null");

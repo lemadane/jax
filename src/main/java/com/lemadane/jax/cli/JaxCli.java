@@ -21,6 +21,10 @@ public final class JaxCli {
   JaxCli() {
   }
 
+  /**
+   * Runs the command-line source generator.
+   * @param args command and input-file arguments
+   */
   public static void main(String[] args) {
     int exitCode = run(args, System.out, System.err);
     if (exitCode != 0) {
